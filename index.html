@@ -701,7 +701,8 @@ function renderStats(){
  const [fy,fm,fd]=from.split('-').map(Number),[ty,tm,td]=to.split('-').map(Number);
  const start=new Date(fy,fm-1,fd,0,0,0,0),end=new Date(ty,tm-1,td,23,59,59,999);
  if(start>end){$('statsPeriod').textContent='La fecha inicial no puede ser posterior a la fecha final.';$('statsDetail').innerHTML='<p class="stats-empty">Revisa el intervalo seleccionado.</p>';return}
- const rows=statsEntries.filter(e=>new Date(e.occurred_at)>=start&&new Date(e.occurred_at)<=end);
+ const sleepRangeStart=new Date(fy,fm-1,fd,6,0,0,0),sleepRangeEnd=new Date(ty,tm-1,td+1,6,0,0,0);
+ const rows=statsEntries.filter(e=>{const a=new Date(e.occurred_at);if(e.kind==='sleep'&&e.ended_at){const b=new Date(e.ended_at);return b>sleepRangeStart&&a<sleepRangeEnd}return a>=start&&a<=end});
  if(!activeStat){
   $('statsDetail').classList.add('hidden');
   document.querySelectorAll('#statsSections [data-stat]').forEach(b=>b.classList.remove('active'));
